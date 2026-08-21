@@ -1,0 +1,222 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHAKTIVOX - Report Incident</title>
+    <link rel="stylesheet" href="style.css">
+
+    <script>
+        const user = localStorage.getItem("user");
+
+        // Optional login protection
+        // if (!user) {
+        //     window.location.href = "login.html";
+        // }
+    </script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #020617;
+            color: #c754d5;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: #1e293b;
+            padding: 30px 40px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 5px;
+        }
+
+        h2 {
+            font-size: 1.5em;
+            margin: 20px 0 10px 0;
+        }
+
+        h3#welcomeUser {
+            font-size: 1.2em;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+
+        .info-text {
+            font-size: 0.95em;
+            color: #ccc;
+            margin-bottom: 20px;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            text-align: left;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        input[type="text"],
+        textarea,
+        select {
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 1em;
+            width: 100%;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            padding: 10px;
+            transition: 0.3s;
+        }
+
+        .primary-btn {
+            background-color: #c754d5;
+            color: white;
+            font-weight: bold;
+        }
+
+        .primary-btn:hover {
+            opacity: 0.9;
+        }
+
+        .secondary-btn {
+            background-color: #eee;
+            color: #333;
+        }
+
+        .secondary-btn:hover {
+            background-color: #ddd;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            gap: 10px;
+        }
+
+        .nav-buttons button {
+            width: 48%;
+            font-weight: bold;
+        }
+
+        .response-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+            font-weight: bold;
+        }
+
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            display: block;
+        }
+
+        .medium-alert {
+            background-color: #fff3cd;
+            color: #856404;
+            display: block;
+        }
+
+        .high-alert {
+            background-color: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+
+        #locationStatus {
+            font-size: 0.9em;
+            color: #ccc;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🚨 SHAKTIVOX</h1>
+    <h3 id="welcomeUser"></h3>
+    <h2>Report an Incident</h2>
+
+    <p class="info-text">
+        Your identity is protected. Report safely and quickly.
+    </p>
+
+    <form id="reportForm">
+
+        <label for="issue_type">Issue Type</label>
+        <select id="issue_type" required>
+            <option value="">Select Issue</option>
+            <option value="Harassment">Harassment</option>
+            <option value="Stalking">Stalking</option>
+            <option value="Touching">Touching</option>
+            <option value="Groping">Groping</option>
+            <option value="Commenting">Commenting</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <label for="description">Description</label>
+        <textarea id="description" rows="4" placeholder="Describe what happened..." required></textarea>
+
+        <label for="location">Location</label>
+        <input type="text" id="location" placeholder="Enter location or use live location" required>
+
+        <button type="button" id="getLocationBtn" class="secondary-btn">
+            📍 Use Current Location
+        </button>
+
+        <p id="locationStatus"></p>
+
+        <button type="submit" class="primary-btn">
+            Submit Report
+        </button>
+
+    </form>
+
+    <div id="responseBox" class="response-box"></div>
+
+    <div class="nav-buttons">
+        <button onclick="goToSOS()">🚨 SOS</button>
+        <button onclick="logout()">Logout</button>
+    </div>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

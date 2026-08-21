@@ -1,0 +1,229 @@
+<!-- <!DOCTYPE html>
+<html>
+
+<head>
+    <title>ShaktiVox Safety Map</title>
+
+   
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+    <style>
+        #map {
+            height: 100vh;
+            width: 100%;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2 style="text-align:center;">📍 ShaktiVox Live Safety Map</h2>
+
+    <div id="map"></div>
+
+
+    <div id="resultBox" style="
+    position: absolute;
+    top: 80px;
+    right: 20px;
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    z-index: 1000;
+">
+        <h3>Loading...</h3>
+    </div>
+
+   
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+    <script>
+
+        // Map init
+        var map = L.map('map').setView([28.6, 77.2], 12);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap'
+        }).addTo(map);
+
+        // Get user location
+        navigator.geolocation.getCurrentPosition(async function (position) {
+
+            let lat = position.coords.latitude;
+            let lon = position.coords.longitude;
+
+            // Add marker
+            var marker = L.marker([lat, lon]).addTo(map)
+                .bindPopup("📍 You are here")
+                .openPopup();
+
+            map.setView([lat, lon], 14);
+
+            // 🔥 CALL ML API
+            const res = await fetch("http://127.0.0.1:5000/predict", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ lat: lat, lon: lon })
+            });
+
+            const data = await res.json();
+
+            // Show result
+            L.circle([lat, lon], {
+                color: data.risk.includes("Unsafe") ? 'red' : 'green',
+                fillColor: data.risk.includes("Unsafe") ? 'red' : 'green',
+                fillOpacity: 0.5,
+                radius: 300
+            }).addTo(map)
+                .bindPopup("Risk Level: " + data.risk)
+                .openPopup();
+
+        });
+
+    </script>
+
+</body>
+
+</html> -->
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ShaktiVox Safety Map</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+<style>
+body { margin: 0; font-family: Arial; }
+h2 { text-align: center; background: #111; color: white; padding: 10px; margin: 0; }
+#map { height: 90vh; }
+
+#resultBox {
+    position: absolute;
+    top: 80px;
+    right: 20px;
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    z-index: 1000;
+}
+</style>
+</head>
+
+<body>
+
+<h2>📍 ShaktiVox Live Safety Map</h2>
+
+<input type="text" id="searchBox" placeholder="Enter location..." style="margin:10px;padding:8px;">
+<button onclick="searchLocation()">Search</button>
+
+<div id="map"></div>
+<div id="resultBox">Loading...</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+
+let map = L.map('map').setView([28.6, 77.2], 12);
+let marker, circle;
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+// 🎯 COLOR FUNCTION (FIXED)
+function getColor(risk) {
+    if (risk.includes("High")) return "red";
+    if (risk.includes("Medium")) return "orange";
+    return "green";
+}
+
+// 🎯 UPDATE MAP FUNCTION (COMMON)
+function updateMap(lat, lon, placeName, data) {
+
+    if (marker) map.removeLayer(marker);
+    if (circle) map.removeLayer(circle);
+
+    marker = L.marker([lat, lon]).addTo(map)
+        .bindPopup(placeName)
+        .openPopup();
+
+    circle = L.circle([lat, lon], {
+        color: getColor(data.risk),
+        fillColor: getColor(data.risk),
+        fillOpacity: 0.5,
+        radius: data.score * 1000
+    }).addTo(map);
+
+    document.getElementById("resultBox").innerHTML = `
+        <h3>${placeName}</h3>
+        <h2 style="color:${getColor(data.risk)}">${data.risk}</h2>
+        <p>Score: ${data.score}</p>
+    `;
+
+    if (data.risk.includes("High")) {
+        speechSynthesis.speak(new SpeechSynthesisUtterance("Warning unsafe area"));
+    }
+}
+
+// 📍 CURRENT LOCATION
+navigator.geolocation.getCurrentPosition(async (pos) => {
+
+    let lat = pos.coords.latitude;
+    let lon = pos.coords.longitude;
+
+    map.setView([lat, lon], 14);
+
+    const res = await fetch("http://127.0.0.1:5000/predict", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({lat, lon})
+    });
+
+    const data = await res.json();
+    console.log("API:", data);
+
+    updateMap(lat, lon, "📍 Your Location", data);
+
+});
+
+// 🔍 SEARCH LOCATION
+async function searchLocation() {
+
+    let place = document.getElementById("searchBox").value;
+
+    if (!place) return alert("Enter location");
+
+    const geo = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${place}`);
+    const geoData = await geo.json();
+
+    if (!geoData.length) return alert("Not found");
+
+    let lat = parseFloat(geoData[0].lat);
+    let lon = parseFloat(geoData[0].lon);
+
+    map.setView([lat, lon], 14);
+
+    const res = await fetch("http://127.0.0.1:5000/predict", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({lat, lon})
+    });
+
+    const data = await res.json();
+
+    updateMap(lat, lon, place, data);
+}
+
+// ⌨ ENTER KEY SUPPORT
+document.getElementById("searchBox").addEventListener("keypress", (e) => {
+    if (e.key === "Enter") searchLocation();
+});
+
+</script>
+
+</body>
+</html>

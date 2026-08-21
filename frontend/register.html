@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register | SOS System</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: #1e293b;
+            padding: 30px;
+            border-radius: 12px;
+            width: 320px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 6px;
+            border: none;
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #22c55e;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+          .link {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 13px;
+        }
+
+        .link a {
+            color: #22c55e;
+            text-decoration: none;
+        }
+        button:hover {
+            background: #16a34a;
+        }
+
+        .msg {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Register</h2>
+
+    <form id="registerForm">
+        <input type="text" id="name" placeholder="Enter Name" required>
+
+        <input type="email" id="email" placeholder="Enter Email" required>
+
+        <input type="tel" id="phone" placeholder="Your Phone Number" required>
+
+        <input type="tel" id="contact_phone" placeholder="Emergency Contact Number" required>
+
+        <button type="submit">Register</button>
+    </form>
+
+    <div class="link">
+        Already have a Account? <a href="login.html">login</a>
+    </div>
+    <div class="msg" id="msg"></div>
+</div>
+
+<script>
+document.getElementById("registerForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const data = {
+        name: document.getElementById("name").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        contact_phone: document.getElementById("contact_phone").value.trim()
+    };
+
+    // 🔹 Basic validation
+    if (data.phone.length < 10 || data.contact_phone.length < 10) {
+        document.getElementById("msg").innerText = "Enter valid phone numbers";
+        return;
+    }
+
+    try {
+        // 🔹 Send to backend (you will connect MySQL here)
+        const response = await fetch("http://127.0.0.1:5000/api/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        document.getElementById("msg").innerText = result.message || "Registered successfully";
+
+        // 🔹 Save name locally (important for SOS login later)
+        localStorage.setItem("username", data.name);
+
+        // 🔹 Redirect to login or SOS page
+        setTimeout(() => {
+            window.location.href = "login.html";
+        }, 1500);
+
+    } catch (error) {
+        document.getElementById("msg").innerText = "Server error!";
+    }
+});
+</script>
+
+</body>
+</html>

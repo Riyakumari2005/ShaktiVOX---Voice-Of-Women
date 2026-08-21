@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ShaktiVox Police Dashboard</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background-color: #0f172a;
+    color: white;
+    margin: 0;
+    padding: 0;
+}
+
+.container {
+    padding: 20px;
+}
+
+h1 {
+    text-align: center;
+    color: #f43f5e;
+}
+
+.alert-card {
+    background: #1e293b;
+    border-radius: 10px;
+    padding: 15px;
+    margin: 15px 0;
+    box-shadow: 0 0 10px rgba(255, 0, 0, 0.3);
+}
+
+.status {
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+.status.new { color: red; }
+.status.responding { color: yellow; }
+.status.resolved { color: green; }
+
+button {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 5px;
+    margin-right: 10px;
+    cursor: pointer;
+}
+
+.accept { background-color: orange; }
+.dispatch { background-color: green; color: white; }
+</style>
+
+</head>
+<body>
+
+<div class="container">
+    <h1>🚨 SHAKTIVOX - POLICE CONTROL ROOM</h1>
+    <div id="alerts-container"></div>
+</div>
+
+<script>
+const alertsContainer = document.getElementById("alerts-container");
+
+// 🔥 This function creates alert UI
+function createAlert(alert) {
+    const card = document.createElement("div");
+    card.className = "alert-card";
+
+    card.innerHTML = `
+        <h2>🚨 Case ID: ${alert.case_id}</h2>
+        <p><b>Name:</b> ${alert.user_name}</p>
+        <p><b>Severity:</b> ${alert.severity}</p>
+        <p><b>Time:</b> ${alert.time}</p>
+        <p><b>Location:</b> 
+            <a href="${alert.location}" target="_blank">View Map</a>
+        </p>
+
+        <p class="status new">Status: NEW ALERT</p>
+
+        <button class="accept">Accept Case</button>
+        <button class="dispatch">Dispatch Help</button>
+    `;
+
+    const status = card.querySelector(".status");
+
+    card.querySelector(".accept").onclick = () => {
+        status.textContent = "Status: POLICE RESPONDING";
+        status.className = "status responding";
+    };
+
+    card.querySelector(".dispatch").onclick = () => {
+        status.textContent = "Status: HELP DISPATCHED";
+        status.className = "status resolved";
+    };
+
+    alertsContainer.prepend(card);
+}
+
+// 🔥 Dummy alert (for demo)
+function generateAlert() {
+    return {
+        case_id: "SX" + Math.floor(Math.random() * 10000),
+        user_name: "User",
+        severity: "HIGH",
+        time: new Date().toLocaleTimeString(),
+        location: "https://maps.google.com/?q=28.6139,77.2090"
+    };
+}
+
+// First alert
+createAlert(generateAlert());
+
+// New alert every 8 seconds (simulate SOS)
+setInterval(() => {
+    createAlert(generateAlert());
+}, 8000);
+
+</script>
+
+</body>
+</html>

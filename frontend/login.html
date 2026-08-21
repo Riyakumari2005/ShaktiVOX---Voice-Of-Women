@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login | SOS System</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #020617;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: #1e293b;
+            padding: 30px;
+            border-radius: 12px;
+            width: 300px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.6);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 6px;
+            border: none;
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #3b82f6;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #2563eb;
+        }
+
+        .msg {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .link {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 13px;
+        }
+
+        .link a {
+            color: #22c55e;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Login</h2>
+
+    <form id="loginForm">
+        <input type="text" id="name" placeholder="Enter Your Name" required>
+
+        <button type="submit">Login</button>
+    </form>
+
+    <div class="msg" id="msg"></div>
+
+    <div class="link">
+        New user? <a href="register.html">Register</a>
+    </div>
+
+    <div class="link">
+        Do you want Manual Reporting ? <a href="report.html">Report</a>
+    </div>
+</div>
+
+<script>
+document.getElementById("loginForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const name = document.getElementById("name").value.trim();
+
+    if (!name) {
+        document.getElementById("msg").innerText = "Enter your name";
+        return;
+    }
+
+    try {
+        // 🔹 Send login request to backend (MySQL later)
+        const response = await fetch("http://127.0.0.1:5000/api/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ name })
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+            // ✅ Save user data for SOS use
+            localStorage.setItem("username", result.user.name);
+            localStorage.setItem("email", result.user.email);
+            localStorage.setItem("phone", result.user.phone);
+            localStorage.setItem("contact_phone", result.user.contact_phone);
+
+            document.getElementById("msg").innerText = "Login successful ✅";
+
+            // 🔹 Redirect to SOS page
+            setTimeout(() => {
+                window.location.href = "sos.html";
+            }, 1000);
+
+        } else {
+            document.getElementById("msg").innerText = result.message;
+        }
+
+    } catch (error) {
+        document.getElementById("msg").innerText = "Server error!";
+    }
+});
+</script>
+
+</body>
+</html>
+
+
+
