@@ -57,8 +57,8 @@ def send_sms_alert(number, user_name, location):
 def send_email_alert(to_email, sos_id, user_name, message, location):
 
     try:
-        EMAIL_ADDRESS = "kum197405@gmail.com"
-        EMAIL_PASSWORD = "gjsw houd dtvn reda"
+        EMAIL_ADDRESS = os.environ.get("EMAIL_ADDRESS")
+        EMAIL_PASSWORD = os.environ.get("EMAIL_PASSWORD")
 
         msg = EmailMessage()
         msg["Subject"] = f"🚨 SOS ALERT - {user_name}"
