@@ -12,7 +12,7 @@ sos_bp = Blueprint("sos", __name__)
 
 ACCOUNT_SID = os.environ.get("TWILIO_ACCOUNT_SID")
 AUTH_TOKEN = os.environ.get("TWILIO_AUTH_TOKEN")
-TWILIO_NUMBER = "+17125292033"
+TWILIO_NUMBER = os.environ.get("TWILIO_PHONE_NUMBER")
 
 client = Client(ACCOUNT_SID, AUTH_TOKEN)
 
