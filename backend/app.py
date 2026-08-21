@@ -1,31 +1,6 @@
-# from flask import Flask
-# from flask_cors import CORS
-
-# from routes.sos import sos_bp
-# from routes.report import report_bp
-# from routes.register import register_bp
-
-# app = Flask(__name__)
-
-# # CORS(app)
-# CORS(app, resources={r"/*": {"origins": "*"}})
-
-
-# # 🔥 REGISTER BLUEPRINTS
-# app.register_blueprint(sos_bp)
-# app.register_blueprint(report_bp)
-# app.register_blueprint(register_bp)
-
-# @app.route("/")
-# def home():
-#     return {"message": "🚀 Backend running successfully"}
-
-# if __name__ == "__main__":
-#      app.run(debug=True)
-
-
 from dotenv import load_dotenv
-load_dotenv()
+import os
+load_dotenv(os.path.join(os.path.dirname(__file__), '..', '.env'))
 from flask import Flask
 from flask_cors import CORS
 
@@ -44,9 +19,9 @@ CORS(app)
 
 # 🔥 REGISTER ALL ROUTES
 app.register_blueprint(ml_bp, url_prefix="/")   # <-- VERY IMPORTANT
-app.register_blueprint(sos_bp, url_prefix="/api")
-app.register_blueprint(report_bp, url_prefix="/api")
-app.register_blueprint(register_bp, url_prefix="/api")
+app.register_blueprint(sos_bp)
+app.register_blueprint(report_bp)
+app.register_blueprint(register_bp)
 
 # ✅ TEST ROUTE
 @app.route("/")
