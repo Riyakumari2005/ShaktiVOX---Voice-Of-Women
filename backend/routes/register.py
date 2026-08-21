@@ -1,15 +1,16 @@
 
 from flask import Blueprint, request, jsonify
 import mysql.connector
+import os
 
 register_bp = Blueprint('register_bp', __name__)
 
 def get_db():
     return mysql.connector.connect(
-        host="localhost",
-        user="root",
-        password="Schoolmate#123",
-        database="shaktivox_db"
+        host=os.environ.get("DB_HOST", "localhost"),
+        user=os.environ.get("DB_USER"),
+        password=os.environ.get("DB_PASSWORD"),
+        database=os.environ.get("DB_NAME", "shaktivox_db")
     )
 
 @register_bp.route('/api/register', methods=['POST'])
